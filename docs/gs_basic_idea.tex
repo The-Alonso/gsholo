@@ -1,0 +1,22 @@
+% "Basic idea" of Gerchberg–Saxton: guess a mask, see what it projects, compare, repeat.
+% Compile: pdflatex gs_basic_idea.tex   (SVG: pdftocairo -svg gs_basic_idea.pdf gs_basic_idea.svg)
+\documentclass[tikz,border=0pt]{standalone}
+\input{gs_diagram_style}
+
+\begin{document}
+\begin{tikzpicture}[small/.style={text width=3.3cm}]
+
+\node[maskblk, small] (mask) at (0,0) {\textbf{\textcolor{mkD}{Mask}}\\[2pt] \note{starts random}};
+\node[farblk, small, right=20mm of mask] (ff) {\textbf{\textcolor{ffD}{Far field}}\\[2pt] \note{what the mask projects}};
+\node[ioblk, small, right=20mm of ff] (cmp) {\textbf{Compare}\\[2pt] \note{with the target image}};
+\node[maskblk, small, right=20mm of cmp] (done) {\textbf{\textcolor{mkD}{Final mask}}\\[2pt] \note{ready to make}};
+
+\draw[flow] (mask) -- node[op, above] {$\mathcal{F}$} (ff);
+\draw[flow] (ff) -- (cmp);
+\draw[flow] (cmp) -- node[font=\small, text=dim, above] {close} node[font=\small, text=dim, below] {enough} (done);
+
+% loop back: down from Compare, along the bottom, up into Mask
+\draw[flow] (cmp.south) -- ++(0,-1.1) -| node[pos=0.25, font=\small, text=dim, below] {not yet: adjust the mask and repeat} (mask.south);
+
+\end{tikzpicture}
+\end{document}

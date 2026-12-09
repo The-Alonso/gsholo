@@ -1,0 +1,35 @@
+% Shared style for the Gerchberg–Saxton block diagrams (gs_*_diagram.tex).
+% Dark theme for slides: black background, blue = mask plane, yellow = far field.
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usepackage{amsmath,amssymb}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,calc,backgrounds}
+
+\definecolor{bg}{HTML}{000000}
+\definecolor{fg}{HTML}{F2F2F2}   % main text and arrows
+\definecolor{dim}{HTML}{B8B8B8}  % secondary text
+\definecolor{ioF}{HTML}{232323}  \definecolor{ioD}{HTML}{A0A0A0}
+\definecolor{mkF}{HTML}{0F2440}  \definecolor{mkD}{HTML}{6AA6F0}
+\definecolor{ffF}{HTML}{38340A}  \definecolor{ffD}{HTML}{F2E41D}
+
+\tikzset{
+  >={Stealth[length=2.8mm]},
+  every picture/.style={show background rectangle,
+    background rectangle/.style={fill=bg}, inner frame sep=10pt},
+  every node/.style={text=fg},
+  blk/.style 2 args={draw=#1, fill=#2, line width=1.2pt, rounded corners=4pt,
+              align=flush center, text width=4.2cm, minimum height=1.8cm,
+              font=\normalsize, inner sep=6pt},
+  maskblk/.style={blk={mkD}{mkF}},
+  farblk/.style={blk={ffD}{ffF}},
+  ioblk/.style={blk={ioD}{ioF}, text width=2.6cm},
+  flow/.style={->, line width=1.2pt, draw=fg},
+  op/.style={font=\large, text=fg},
+  rule/.style={font=\small, text=dim, text width=3.4cm, inner sep=7pt},
+  lane/.style={font=\footnotesize\bfseries, text=#1},
+}
+% \stp{n}{title}{colour}: numbered step heading inside a block
+\newcommand{\stp}[3]{\textbf{\textcolor{#3}{#1\,\,#2}}}
+\newcommand{\note}[1]{{\small\textcolor{dim}{#1}}}
+\thickmuskip=5mu \medmuskip=4mu

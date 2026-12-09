@@ -1,0 +1,34 @@
+% Block diagram: phase-only Gerchberg–Saxton (gsholo.gs.gerchberg_saxton), plain-language version.
+% Compile: pdflatex gs_phase_diagram.tex   (SVG: pdftocairo -svg gs_phase_diagram.pdf gs_phase_diagram.svg)
+\documentclass[tikz,border=0pt]{standalone}
+\input{gs_diagram_style}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ---- the loop: left column = mask plane, right column = far field
+\node[maskblk] (g)  at (0,0)     {\stp{1}{Light leaving the mask}{mkD}\\[2pt] \note{beam through the phase mask}};
+\node[farblk]  (G)  at (8.6,0)   {\stp{2}{Projected image}{ffD}\\[2pt] \note{what the mask makes now}};
+\node[farblk]  (Gp) at (8.6,-4.4){\stp{3}{Corrected image}{ffD}\\[2pt] \note{target brightness, same phase}};
+\node[maskblk] (gp) at (0,-4.4)  {\stp{4}{Light back at the mask}{mkD}\\[2pt] \note{would make the target, but is not a phase mask yet}};
+
+% ---- entry and exit
+\node[ioblk, left=22mm of g]  (start) {\textbf{Start}\\[2pt] \note{random guess}};
+\node[ioblk, left=22mm of gp] (out)   {\textbf{Result}\\[2pt] \note{phase mask}};
+
+% ---- plane labels
+\node[lane=mkD, above=2mm of g] {MASK PLANE};
+\node[lane=ffD, above=2mm of G] {FAR FIELD};
+
+% ---- arrows
+\draw[flow] (start) -- (g);
+\draw[flow] (g) -- node[op, above] {$\mathcal{F}$} (G);
+\draw[flow] (G) -- node[rule, left, align=flush right]
+  {\textbf{\textcolor{ffD}{Fix the image}}\\ keep the phase, swap in the target brightness} (Gp);
+\draw[flow] (Gp) -- node[op, above] {$\mathcal{F}^{-1}$} (gp);
+\draw[flow] (gp) -- node[rule, right, align=flush left]
+  {\textbf{\textcolor{mkD}{Fix the mask}}\\ keep the phase, restore the beam's brightness} (g);
+\draw[flow, dashed] (gp) -- node[font=\footnotesize\itshape, text=dim, above] {when done} (out);
+
+\end{tikzpicture}
+\end{document}

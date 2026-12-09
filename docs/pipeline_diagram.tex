@@ -1,0 +1,86 @@
+% High-level block diagram of the gsholo pipelines.
+% Compile: pdflatex pipeline_diagram.tex
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,fit,backgrounds,arrows.meta,calc}
+
+% Colour groups (fill / border)
+\definecolor{inF}{HTML}{EEEEEE}  \definecolor{inD}{HTML}{6B6B6B}
+\definecolor{deF}{HTML}{E3EEFA}  \definecolor{deD}{HTML}{2F6DB5}
+\definecolor{faF}{HTML}{FDEBDD}  \definecolor{faD}{HTML}{C8651B}
+\definecolor{veF}{HTML}{E2F3E5}  \definecolor{veD}{HTML}{2E8B47}
+
+\tikzset{
+  >={Stealth[length=2.6mm]},
+  blk/.style={draw=#1, line width=0.8pt, rounded corners=3pt, fill=white,
+              align=center, minimum width=3.3cm, minimum height=1.05cm,
+              font=\small, inner sep=3pt},
+  grp/.style={draw=#1, line width=1pt, rounded corners=6pt, inner sep=9pt},
+  title/.style={font=\bfseries\small, text=#1, anchor=south},
+  flow/.style={->, line width=0.9pt, draw=black!70},
+  opt/.style={dashed},
+  lbl/.style={font=\footnotesize\itshape, text=black!70},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=7mm and 9mm]
+
+%-------------------------------------------------- DESIGN (anchor of the layout)
+\node[blk=deD] (mask) {Mask};
+\node[blk=deD, right=24mm of mask] (proj) {Projected image};
+\node[blk=deD, below=9mm of proj] (fix1) {Nudge toward\\target image};
+\node[blk=deD, below=9mm of mask] (fix2) {Keep only what\\can be made};
+\draw[flow] (mask) -- node[lbl, above] {simulate} (proj);
+\draw[flow] (proj) -- (fix1);
+\draw[flow] (fix1) -- node[lbl, below] {back to mask} (fix2);
+\draw[flow] (fix2) -- (mask);
+\node[lbl] at ($(mask)!0.5!(fix1)$) {repeat};
+
+\node[blk=deD, below=13mm of fix2] (amp)   {Amplitude mask\\(blocks light)};
+\node[blk=deD, below=13mm of fix1] (phase) {Phase mask\\(delays light)};
+
+%-------------------------------------------------- INPUT
+\node[blk=inD, left=16mm of mask] (img) {Input image\\(photo, logo, text)};
+\node[blk=inD, below=of img] (clean) {Grayscale,\\stretch contrast,\\auto-invert};
+\node[blk=inD, below=of clean] (place) {Place on canvas\\with dark border};
+
+%-------------------------------------------------- FABRICATION
+\node[blk=faD, right=16mm of phase] (etch) {Etch into glass\\($2^k$ depth levels)};
+\node[blk=faD, below=7mm of etch] (print) {Photograph onto\\negative film};
+
+%-------------------------------------------------- VERIFY
+\node[blk=veD, right=16mm of etch] (sim)   {Simulate what\\the mask projects};
+\node[blk=veD, below=of sim]       (score) {Quality scores\\and figures};
+
+%-------------------------------------------------- ROUTES
+\draw[flow] (img) -- (clean);
+\draw[flow] (clean) -- (place);
+\draw[flow] (place.east) -- ++(6mm,0) |- (mask.west);
+
+\draw[flow] (fix2) -- node[lbl, left, align=right] {to block\\light} (amp);
+\draw[flow] (fix1) -- node[lbl, right, align=left] {to delay\\light} (phase);
+
+\draw[flow] (phase.east) -- (etch.west);
+\draw[flow] (amp.south) |- coordinate[pos=0.5] (ac) (print.west);
+
+%-------------------------------------------------- GROUP FRAMES
+\begin{scope}[on background layer]
+  \node[grp=inD, fill=inF, fit=(img)(clean)(place)] (gIn) {};
+  \node[grp=deD, fill=deF, fit=(mask)(proj)(fix1)(fix2)(phase)(amp)(ac)] (gDe) {};
+  \node[grp=faD, fill=faF, fit=(etch)(print)] (gFa) {};
+  \node[grp=veD, fill=veF, fit=(sim)(score)] (gVe) {};
+  \node[draw=deD, dashed, rounded corners=4pt, inner sep=5pt,
+        fit=(mask)(proj)(fix1)(fix2)] (loop) {};
+\end{scope}
+\node[title=inD] at (gIn.north) {1\,\,Input};
+\node[title=deD] at (gDe.north) {2\,\,Design};
+\node[title=faD] at (gFa.north) {3\,\,Make it};
+\node[title=veD] at (gVe.north) {4\,\,Check it};
+
+\draw[flow] (gFa.east |- sim.west) -- (sim.west);
+\draw[flow] (sim) -- (score);
+
+\end{tikzpicture}
+\end{document}

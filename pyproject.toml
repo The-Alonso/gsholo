@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gsholo"
+version = "0.2.0"
+description = "An image → an etched phase mask and a binary film amplitude mask, via Gerchberg–Saxton"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["numpy", "matplotlib", "pillow"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["gsholo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

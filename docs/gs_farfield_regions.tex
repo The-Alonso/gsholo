@@ -1,0 +1,42 @@
+% Far-field regions used by amplitude_gs (plain-language version): target window,
+% its mirrored twin, the centre spot, and the dark remainder.
+% Compile: pdflatex gs_farfield_regions.tex   (SVG: pdftocairo -svg gs_farfield_regions.pdf gs_farfield_regions.svg)
+\documentclass[tikz,border=0pt]{standalone}
+\input{gs_diagram_style}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ---- far-field plane (6 x 6 cm, centre = straight-through light)
+\fill[ioF, rounded corners=4pt] (-3,-3) rectangle (3,3);
+\draw[ioD, line width=1pt, rounded corners=4pt] (-3,-3) rectangle (3,3);
+\draw[ioD!60, dashed] (-2.8,0) -- (2.8,0);
+\draw[ioD!60, dashed] (0,-2.8) -- (0,2.8);
+
+% window (upper right) and its twin (mirrored through the centre)
+\draw[ffD, fill=ffF, line width=1.4pt, rounded corners=2pt] (0.8,0.8) rectangle (2.5,2.1);
+\node[ffD, font=\bfseries\small] at (1.65,1.45) {image};
+\draw[ffD, line width=1.4pt, dashed, rounded corners=2pt] (-2.5,-2.1) rectangle (-0.8,-0.8);
+\node[ffD, font=\itshape\small] at (-1.65,-1.45) {twin};
+
+% mirror arrow
+\draw[dim, dotted, line width=1pt, ->] (1.4,1.1) -- (-1.4,-1.1);
+
+% centre spot
+\fill[fg] (0,0) circle (0.16);
+
+% ---- legend
+\begin{scope}[shift={(4,2.4)}, every node/.style={anchor=west, font=\small, text=fg, text width=6.2cm}]
+  \node at (-0.1,0.85) {\textbf{A mask that only blocks light\\ always projects a mirrored pair}};
+  \draw[ffD, fill=ffF, line width=1.4pt] (0,-0.45) rectangle (0.45,0);
+  \node at (0.7,-0.22) {\textbf{Window}: the target image goes here};
+  \draw[ffD, line width=1.4pt, dashed] (0,-1.55) rectangle (0.45,-1.1);
+  \node at (0.7,-1.32) {\textbf{Twin}: a flipped copy that comes for free};
+  \fill[fg] (0.225,-2.42) circle (0.16);
+  \node at (0.7,-2.42) {\textbf{Centre spot}: light that passes straight through};
+  \draw[ioD, fill=ioF, line width=1pt] (0,-3.75) rectangle (0.45,-3.3);
+  \node at (0.7,-3.52) {\textbf{Everything else}: kept dark};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
