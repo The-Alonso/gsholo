@@ -9,10 +9,9 @@ Writes to --out (default outputs/<image name>/):
     litho_step<j>_<depth>nm.png      lithography mask per step (white = etch)
     film_mask.png                    the finished film (white = clear)
     film_artwork.png                 what to photograph onto B&W negative film
-    far_field_phase.png              simulated far field of the etched mask (summary panel)
+    far_field_phase.png              simulated far field of the etched mask
     far_field_film.png               simulated far field of the film, zero order removed
-    summary.png                      input → target → masks → simulated far fields
-    metrics.json                     arguments, metrics, etch depths, physical sizes
+    fab.json                         settings, etch depths, physical sizes
 """
 import argparse
 import json
@@ -27,14 +26,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from gsholo import fab, viz  # noqa: E402
 from gsholo.gs import amplitude_gs, gerchberg_saxton  # noqa: E402
-from gsholo.metrics import correlation, efficiency  # noqa: E402
-from gsholo.reconstruct import PAD, propagate, remove_zero_order  # noqa: E402
+from gsholo.reconstruct import propagate, remove_zero_order  # noqa: E402
 from gsholo.target import illumination, load_target, place_offaxis  # noqa: E402
 
 PHASE_ITERS, AMP_ITERS = 200, 400
 PHASE_FILL = 0.8                  # image box side / N, phase mask (E7, see DESIGN.md)
 AMP_FILL, AMP_OFFSET = 0.35, 0.25  # amplitude mask: box side and off-axis shift / N
-DEFAULT_PITCH = 8e-6               # an assumption, not a fab value; the CLI says so
+DEFAULT_PITCH = 8e-6               # an assumption, not a fab value
 
 
 def parse_args(argv=None):
@@ -72,7 +70,7 @@ def main(argv=None):
     A = illumination(a.N, None if a.beam_radius is None else a.beam_radius * a.N / 2)
 
     # Etched phase mask: continuous GS, then quantize to L levels.
-    I_p, box_p = load_target(original, a.N, PHASE_FILL)
+    I_p, _ = load_target(original, a.N, PHASE_FILL)
     phi, _ = gerchberg_saxton(A, np.sqrt(I_p), PHASE_ITERS, a.seed)
     q, phi_q = fab.quantize_phase(phi, a.levels)
     I_phase = propagate(A * np.exp(1j * phi_q))
@@ -81,7 +79,6 @@ def main(argv=None):
     I_a, box_a = load_target(original, a.N, AMP_FILL)
     I_a, box_a = place_offaxis(I_a, box_a, AMP_OFFSET)
     t = amplitude_gs(A, np.sqrt(I_a), box_a, AMP_ITERS, a.seed)
-    I_amp_total = propagate(A * t)
     I_amp = propagate(remove_zero_order(A * t, A))
 
     save_png(I_p, out / "target.png")
@@ -94,34 +91,26 @@ def main(argv=None):
     save_png(fab.film_mask(t), out / "film_mask.png")
     save_png(fab.film_artwork(t), out / "film_artwork.png")
 
-    metrics = {
-        "phase": {"correlation": correlation(I_phase, I_p, box_p, PAD),
-                  "efficiency": efficiency(I_phase, box_p, PAD),
-                  "levels": a.levels,
-                  "level_depths_nm": (fab.level_depths(a.levels, a.wavelength, a.n) * 1e9).tolist(),
-                  "litho_steps": steps,
-                  "mask_size_mm": a.N * a.pitch * 1e3,
-                  "far_field_full_angle_mrad": a.wavelength / a.pitch * 1e3,
-                  "image_full_angle_mrad": PHASE_FILL * a.wavelength / a.pitch * 1e3},
-        "amplitude": {"correlation": correlation(I_amp, I_a, box_a, PAD),
-                      "efficiency": efficiency(I_amp_total, box_a, PAD)},
-    }
     viz.save_far_field(I_phase, out / "far_field_phase.png")
     viz.save_far_field(I_amp, out / "far_field_film.png")
-    viz.summary_figure(original.convert("RGBA"), I_p, q, a.levels, fab.film_mask(t),
-                       I_phase, I_amp, metrics, out / "summary.png")
-    metrics["runtime_s"] = time.perf_counter() - t0
-    metrics["args"] = vars(a)
-    (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
 
-    p, m = metrics["phase"], metrics["amplitude"]
-    print(f"{Path(a.image).name}: N={a.N} L={a.levels} | phase corr={p['correlation']:.3f} "
-          f"eff={p['efficiency']:.2f} | film corr={m['correlation']:.3f} eff={m['efficiency']:.2f} "
-          f"({metrics['runtime_s']:.1f}s) -> {out}")
+    info = {
+        "args": vars(a),
+        "level_depths_nm": (fab.level_depths(a.levels, a.wavelength, a.n) * 1e9).tolist(),
+        "litho_steps": steps,
+        "mask_size_mm": a.N * a.pitch * 1e3,
+        "far_field_full_angle_mrad": a.wavelength / a.pitch * 1e3,
+        "image_full_angle_mrad": PHASE_FILL * a.wavelength / a.pitch * 1e3,
+    }
+    (out / "fab.json").write_text(json.dumps(info, indent=2))
+
+    print(f"{Path(a.image).name}: N={a.N} L={a.levels} | mask {info['mask_size_mm']:.2f} mm, "
+          f"image {info['image_full_angle_mrad']:.1f} mrad "
+          f"({time.perf_counter() - t0:.1f}s) -> {out}")
     if a.pitch == DEFAULT_PITCH:
-        print(f"note: physical sizes in metrics.json assume the default pitch "
+        print(f"note: physical sizes assume the default pitch "
               f"{DEFAULT_PITCH * 1e6:.0f} um; pass --pitch with your fab's pixel size")
-    return metrics
+    return info
 
 
 if __name__ == "__main__":

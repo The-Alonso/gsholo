@@ -1,5 +1,7 @@
 # gsholo
 
+Note: This project was made in colloboration with Generative AI, specifically Claude Opus 5.5. It was used to refine the algorithm, advise architecture, and, in particular, to design the system that parses text inputs. 
+
 Turns an ordinary image into two **manufacturable Fourier holograms**, computed with
 the Gerchberg–Saxton (GS) algorithm. Lit by a collimated laser and viewed in the far
 field (or the focal plane of a lens), each mask projects the image:
@@ -43,10 +45,9 @@ A 512 × 512 run takes about 20 s on a laptop CPU. Each run writes:
 | `film_mask.png` | the finished film (white = clear), with an opaque border |
 | `film_artwork.png` | what to photograph (the photographic inverse) |
 | `far_field_phase.png`, `far_field_film.png` | simulated far field of each mask as manufactured |
-| `summary.png` | input → target → masks → simulated far fields |
-| `metrics.json` | settings, image quality and efficiency per mask, etch depths, physical sizes |
+| `fab.json` | settings, etch depths, physical sizes |
 
-![summary](docs/golden_dome_summary.png)
+![example](docs/golden_dome_summary.png)
 
 *Example: the Golden Dome, University of Notre Dame (photo: John Dillenbeck, CC0, via
 Wikimedia Commons).*
@@ -56,7 +57,7 @@ Wikimedia Commons).*
 **Etched phase mask.** Etch step j to the depth in its filename, through the
 corresponding `litho_step` mask, aligning every step to step 1. A full 2π delay is a
 depth of λ/(n−1). The mask is N·pitch wide, and the image spans a full angle of
-0.8·λ/pitch (both are in `metrics.json`). Expand the beam to cover the whole mask.
+0.8·λ/pitch (both are in `fab.json`). Expand the beam to cover the whole mask.
 L ≥ 4 is recommended: at L = 2 a mirrored twin overlaps the image.
 
 **Film mask.**
@@ -72,7 +73,7 @@ L ≥ 4 is recommended: at L = 2 a mirrored twin overlaps the image.
 ## Layout
 
 ```
-gsholo/          the package: fft, target, gs, fab, reconstruct, metrics, viz
+gsholo/          the package: fft, target, gs, fab, reconstruct, viz
 scripts/run.py   command-line entry point
 tests/           acceptance tests
 docs/            diagrams (LaTeX/TikZ sources and rendered PNGs)
