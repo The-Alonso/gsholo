@@ -1,8 +1,8 @@
-"""Gerchberg–Saxton for the two masks (decisions E3–E5: see DESIGN.md).
+"""Gerchberg–Saxton for the two masks.
 
-Phase mask:     |m| = 1, continuous phase (quantized afterwards, E3).
-Amplitude mask: 0 ≤ m ≤ 1, continuous, thresholded once at the end to 50% clear (E4).
-Both start from a seeded random initial guess (E5).
+Phase mask:     |m| = 1, continuous phase, quantized after.
+Amplitude mask: 0 ≤ m ≤ 1, continuous, thresholded once at the end to 50% clear.
+Both start from a seeded random initial guess.
 """
 import numpy as np
 
@@ -15,8 +15,7 @@ def gerchberg_saxton(A_in, T, n_iter, seed=0):
     A_in : (N,N) mask-plane amplitude (illumination)
     T    : (N,N) far-field target amplitude, e.g. sqrt(target intensity). Its overall
            scale does not matter: only the phase of each update is kept.
-    Returns phi (N,N) in [-π, π) and errors (n_iter,) with E_k = ‖|G_k| − T‖,
-    which is non-increasing for any T (the main correctness test).
+    Returns phi (N,N) in [-π, π) and errors (n_iter,) with E_k = ‖|G_k| − T‖.
     """
     N = A_in.shape[0]
     g = A_in * np.exp(1j * np.random.default_rng(seed).uniform(0, 2 * np.pi, (N, N)))

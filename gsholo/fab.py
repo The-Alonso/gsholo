@@ -1,11 +1,11 @@
 """Fabrication outputs.
 
-Etched phase mask (transmissive, in air), binary photolithography: etch depth for
+Etched phase mask, binary photolithography: etch depth for
 phase φ is h = φ/(2π) · λ/(n−1). With L = 2^k levels, step j etches depth
 2^j/L · λ/(n−1) wherever bit j of the level index is 1.
 
 Binary amplitude mask, made on B&W negative film: the artwork is the photographic
-inverse of the bordered mask, so the developed negative *is* the mask.
+inverse of the bordered mask, so the developed negative reproduces the mask.
 """
 import numpy as np
 
@@ -38,7 +38,7 @@ def level_depths(levels, wavelength, n):
 
 def litho_steps(q, levels, wavelength, n):
     """Binary masks for each lithography step: list of (mask, depth_m).
-    Σ_j mask_j·depth_j equals the depth of level q."""
+    sum of mask and depth equals the depth of level q."""
     d = depth_2pi(wavelength, n)
     return [(((q >> j) & 1).astype(bool), (2**j / levels) * d) for j in range(check_levels(levels))]
 
@@ -49,6 +49,6 @@ def film_mask(t):
 
 
 def film_artwork(t):
-    """What to photograph onto negative film: inverse of the bordered mask, upscaled by
-    nearest-neighbour replication so display or printing cannot blur pixel edges."""
+    """What to photograph onto negative film: inverse of the bordered mask, processed to prevent 
+    blurring when upscaled."""
     return np.kron(1.0 - film_mask(t), np.ones((ARTWORK_SCALE, ARTWORK_SCALE)))

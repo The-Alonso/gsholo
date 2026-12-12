@@ -1,6 +1,6 @@
 # gsholo
 
-Note: This project was made in colloboration with Generative AI, specifically Claude Opus 5.5. It was used to refine the algorithm, advise architecture, and, in particular, to design the system that parses text inputs. 
+Note: This project was made in collaboration with Generative AI, specifically Claude Opus 5.5. It was used to refine the algorithm, advise architecture, and, in particular, to design the system that parses text inputs. 
 
 Turns an ordinary image into two **manufacturable Fourier holograms**, computed with
 the Gerchberg–Saxton (GS) algorithm. Lit by a collimated laser and viewed in the far
@@ -22,18 +22,22 @@ How the algorithm works, and why each design choice was made, is in
 python -m venv .venv
 .venv/Scripts/activate              # Windows; source .venv/bin/activate elsewhere
 pip install -e ".[test]"
-python scripts/run.py photo.jpg     # → outputs/photo/
+python scripts/run.py               # after setting image=... at the bottom of run.py
 pytest -q
 ```
 
-| flag | default | meaning |
+Set the inputs in the `run(...)` call at the bottom of `scripts/run.py`, or import
+`run` and call it yourself:
+
+| argument | default | meaning |
 |---|---|---|
-| `--N` | 512 | mask pixels per side |
-| `--levels` | 8 | etch levels L, a power of two (k = log₂L lithography steps) |
-| `--pitch` | 8 µm | etched-mask pixel pitch |
-| `--wavelength`, `--n` | 532 nm, 1.46 | design wavelength; substrate refractive index |
-| `--beam-radius` | uniform | Gaussian beam 1/e² radius ÷ mask half-width, if the beam is not uniform |
-| `--seed`, `--out` | 0, `outputs/<name>/` | random seed; output directory |
+| `image` | (required) | path to the input image |
+| `N` | 512 | mask pixels per side |
+| `levels` | 8 | etch levels L, a power of two (k = log₂L lithography steps) |
+| `pitch` | 8e-6 (8 µm) | etched-mask pixel pitch [m] |
+| `wavelength`, `n` | 532e-9, 1.46 | design wavelength [m]; substrate refractive index |
+| `beam_radius` | `None` (uniform) | Gaussian beam 1/e² radius ÷ mask half-width, if the beam is not uniform |
+| `seed`, `out` | 0, `outputs/<name>/` | random seed; output directory |
 
 A 512 × 512 run takes about 20 s on a laptop CPU. Each run writes:
 
@@ -74,7 +78,7 @@ L ≥ 4 is recommended: at L = 2 a mirrored twin overlaps the image.
 
 ```
 gsholo/          the package: fft, target, gs, fab, reconstruct, viz
-scripts/run.py   command-line entry point
+scripts/run.py   entry point: run(image, ...) and the settings to edit
 tests/           acceptance tests
 docs/            diagrams (LaTeX/TikZ sources and rendered PNGs)
 ```

@@ -1,6 +1,6 @@
 """Image → far-field target; illumination; power normalization.
 
-Preprocessing is grayscale only (decided by E1 and E6, see DESIGN.md):
+Preprocessing is grayscale only:
 luminance → percentile contrast stretch → auto-invert so the bright area is the
 minority → embed in a dark border.
 """

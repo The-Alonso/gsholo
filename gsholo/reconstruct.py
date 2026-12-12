@@ -17,6 +17,5 @@ def propagate(field, pad=PAD):
 
 
 def remove_zero_order(field, A_in):
-    """Subtract the mask's uniform component (its projection onto A_in), as a small
-    focal-plane stop would. Used for amplitude masks."""
+    """Subtract the mask's uniform component.Used for amplitude masks."""
     return field - (np.vdot(A_in, field) / np.vdot(A_in, A_in)) * A_in
