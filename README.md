@@ -1,6 +1,6 @@
 # gsholo
 
-Note: This project was made in collaboration with Generative AI, specifically Claude Opus 5.5. It was used to refine the algorithm, advise architecture, and, in particular, to design the system that parses text inputs. 
+Note: This project was made in collaboration with Generative AI, specifically Claude Opus 5.5. It was used to refine the algorithm and advise architecture, as well as finding bugs. 
 
 Turns an ordinary image into two **manufacturable Fourier holograms**, computed with
 the Gerchberg–Saxton (GS) algorithm. Lit by a collimated laser and viewed in the far
